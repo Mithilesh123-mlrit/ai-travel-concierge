@@ -10,7 +10,7 @@ An AI-powered travel assistant built with **React, FastAPI, LangGraph, LangChain
 
 | | Link |
 |---|---|
-| 🚀 Live Application | https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app |
+| 🚀 Live Application | [https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app](https://ai-travel-concierge-iota.vercel.app) |
 | 📚 API Documentation | https://travelai-backend-wmq4.onrender.com/docs |
 
 ---
