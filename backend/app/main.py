@@ -24,7 +24,11 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173","https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://ai-travel-concierge-iota.vercel.app",
+    ],
+    allow_origin_regex=r"https://ai-travel-concierge-.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -69,9 +73,14 @@ def travel_query(query: TravelQuery):
 
     except GoogleRateLimitError:
         raise HTTPException(
-        status_code=429,
-        detail="AI service quota has been reached. Please try again later.",
-    )
+            status_code=429,
+            detail="AI service quota has been reached. Please try again later.",
+        )
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Travel agent error: {error}",
+        )
 
 
 
