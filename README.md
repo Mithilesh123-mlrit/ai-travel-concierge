@@ -1,539 +1,327 @@
 # ✈️ TravelAI — AI Travel Concierge
 
-> **An AI-powered travel assistant built with React, FastAPI, LangGraph, LangChain, Gemini, RAG, and real-world travel APIs.**
+An AI-powered travel assistant built with **React, FastAPI, LangGraph, LangChain, Gemini, RAG**, and real-world travel APIs.
 
-**Plan smarter. Travel better. Explore with AI.**
+> **Plan smarter. Travel better. Explore with AI.**
 
 ---
 
 ## 🌐 Live Demo
 
-### 🚀 Live Application
-
-https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app
-
-### 📚 API Documentation
-
-https://travelai-backend-wmq4.onrender.com/docs
+| | Link |
+|---|---|
+| 🚀 Live Application | https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app |
+| 📚 API Documentation | https://travelai-backend-wmq4.onrender.com/docs |
 
 ---
 
-## 📌 Project Overview
+## 📌 Overview
 
-**TravelAI** is an intelligent travel concierge designed to help users plan and explore trips using AI-powered tools and real-world information.
+TravelAI is an intelligent travel concierge that helps users plan and explore trips using AI-powered tools and real-world data. It was built as an 8-week Agentic AI project and upgraded from a Track A to the advanced **Track B** architecture.
 
-### Core Capabilities
+## 🚀 Features
 
-- 🤖 **AI Travel Concierge**
-- 🌦️ **Weather Information**
-- 🔎 **Web Search**
-- 🏨 **Hotel Search**
-- 💱 **Currency Conversion**
-- 🗺️ **AI Itinerary Generation**
-- 📄 **RAG-based Document Intelligence**
-- 📜 **Search History**
-- 🌐 **React Frontend**
-- ⚡ **FastAPI Backend**
-- 🧠 **LangGraph Agent Workflow**
+| Feature | Description |
+|---|---|
+| 🤖 **AI Travel Concierge** | Conversational interface; a LangGraph agent automatically picks the right tool for each request |
+| 🌦️ **Weather** | Current weather for any destination via a weather API |
+| 🔎 **Web Search** | Tourist attractions, places to visit, and destination information |
+| 🏨 **Hotel Search** | Accommodation options via StayingAPI |
+| 💱 **Currency Conversion** | Live exchange rates via the Frankfurter API |
+| 🗺️ **Itinerary Generator** | Day-by-day plans based on destination, number of days, and interests |
+| 📄 **RAG Document Q&A** | Upload a PDF and ask questions about it |
+| 📜 **Search History** | Previous searches stored in SQLite and shown in the UI |
 
-The project was developed as an **8-week Agentic AI project** and upgraded from **Track A** to the advanced **Track B architecture**.
+**Example queries**
+
+- What is the weather in Hyderabad?
+- Find hotels in Goa.
+- Convert 100 USD to INR.
+- What are the best places to visit in Paris?
 
 ---
 
-# 🚀 Features
+## 🏗️ Architecture
 
-## 🤖 AI Travel Concierge
-
-Users can ask travel-related questions through a conversational AI interface.
-
-The **LangGraph agent automatically selects the appropriate tool** based on the user's request.
-
-### Example Queries
-
-```text
-What is the weather in Hyderabad?
-
-Find hotels in Goa.
-
-Convert 100 USD to INR.
-
-What are the best places to visit in Paris?
-
-🌦️ Weather Information
-
-Retrieves current weather information for destinations through a weather API.
-
-🔎 Web Search
-
-Searches for current travel information such as:
-
-Tourist attractions
-Places to visit
-Destination information
-Travel information
-🏨 Hotel Search
-
-Searches accommodation options using StayingAPI.
-
-💱 Currency Conversion
-
-Provides currency conversion using exchange-rate data from the Frankfurter API.
-
-Example
-Convert 100 USD to INR.
-🗺️ AI Itinerary Generator
-
-Generates structured day-by-day travel itineraries based on:
-
-Destination
-Number of days
-Interests
-📄 RAG Document Intelligence
-
-Supports document-based question answering using Retrieval-Augmented Generation (RAG).
-
-Workflow
-Upload PDF
-    ↓
-Extract Document Text
-    ↓
-Split Text into Chunks
-    ↓
-Generate Embeddings
-    ↓
-Store Embeddings in FAISS
-    ↓
-Ask Questions
-    ↓
-Retrieve Relevant Context
-    ↓
-Generate Answer
-📜 Search History
-
-Stores previous searches using SQLite and displays recent searches through the frontend.
-
-🧠 Agentic AI Architecture
-
-The project uses LangGraph to create a tool-using AI agent.
-
-                    ┌─────────────────────────┐
-                    │   React + Vite Frontend │
-                    └────────────┬────────────┘
-                                 │
-                              HTTP API
-                                 │
-                                 ▼
-                    ┌─────────────────────────┐
-                    │     FastAPI Backend     │
-                    └────────────┬────────────┘
-                                 │
-                                 ▼
-                    ┌─────────────────────────┐
-                    │  LangGraph Travel Agent│
-                    └────────────┬────────────┘
-                                 │
-          ┌──────────────────────┼──────────────────────┐
-          │                      │                      │
-          ▼                      ▼                      ▼
-   ┌─────────────┐       ┌─────────────┐       ┌─────────────┐
-   │Weather Tool │       │ Web Search  │       │ Hotel Tool  │
-   └─────────────┘       │    Tool     │       └─────────────┘
-                         └─────────────┘
-                                 │
-                                 ▼
-                         ┌─────────────┐
-                         │  Currency   │
-                         │    Tool     │
-                         └─────────────┘
-                                 │
-                                 ▼
-                         ┌─────────────┐
-                         │ Gemini LLM  │
-                         └─────────────┘
-
-The agent chooses the appropriate tool automatically based on the user's request.
-
-🏗️ System Architecture
-                              ┌──────────────┐
-                              │     User     │
-                              └──────┬───────┘
-                                     │
-                                     ▼
+```
                          ┌──────────────────────┐
-                         │ React + Vite         │
-                         │ Frontend             │
+                         │ React + Vite Frontend│
                          └──────────┬───────────┘
-                                    │
-                                 REST API
-                                    │
+                                    │ REST API
                                     ▼
                          ┌──────────────────────┐
-                         │ FastAPI Backend      │
+                         │   FastAPI Backend    │
                          └──────────┬───────────┘
                                     │
-              ┌─────────────────────┼─────────────────────┐
-              │                     │                     │
-              ▼                     ▼                     ▼
-    ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
-    │ LangGraph       │   │ Itinerary       │   │ RAG Service     │
-    │ Travel Agent    │   │ Service         │   │                 │
-    └────────┬────────┘   └─────────────────┘   └────────┬────────┘
-             │                                           │
-      ┌──────┼───────────────┐                  ┌────────┼────────┐
-      │      │       │       │                  │        │        │
-      ▼      ▼       ▼       ▼                  ▼        ▼        ▼
-   Weather  Web    Hotel  Currency            PDF      Text    Gemini
-    Tool   Search  Tool    Tool            Processing Chunking Embeddings
-                                                          │
-                                                          ▼
-                                                   FAISS Vector Store
+          ┌─────────────────────────┼─────────────────────────┐
+          ▼                         ▼                         ▼
+  ┌───────────────┐        ┌────────────────┐        ┌────────────────┐
+  │   LangGraph   │        │   Itinerary    │        │  RAG Service   │
+  │ Travel Agent  │        │    Service     │        │ (PDF → FAISS)  │
+  └───────┬───────┘        └────────────────┘        └────────────────┘
+          │
+  ┌───────┼─────────┬──────────────┐
+  ▼       ▼         ▼              ▼
+Weather  Web      Hotel        Currency
+ Tool   Search     Tool          Tool
+                                         
+        All LLM calls → Google Gemini        SQLite → Search History
+```
 
-                         ┌──────────────────────┐
-                         │ SQLite Database      │
-                         │ Search History       │
-                         └──────────────────────┘
-🛠️ Technology Stack
+### 📄 RAG Pipeline
 
-Area Technologies: 
+```
+Upload PDF → Extract Text → Chunk Text → Gemini Embeddings → Store in FAISS
+                                                                  │
+          Answer ← Gemini LLM ← Retrieve Relevant Context ← Ask Question
+```
 
-Frontend:	React, Vite, JavaScript, Axios, Lucide React, CSS
-Backend:	Python, FastAPI, Uvicorn, Pydantic
-AI:	Google Gemini, LangChain, LangGraph ,RAG Gemini Embeddings, PyPDF, FAISS, Recursive Character Text Splitter
-Database,SQLite
-APIs:Weather API, Web Search, StayingAPI, Frankfurter Currency API
-Deployment:	Vercel, Render
-Version Control:	Git, GitHub
+---
 
-📂 Project Structure
+## 🛠️ Tech Stack
+
+| Area | Technologies |
+|---|---|
+| **Frontend** | React, Vite, JavaScript, Axios, Lucide React, CSS |
+| **Backend** | Python, FastAPI, Uvicorn, Pydantic |
+| **AI** | Google Gemini, LangChain, LangGraph, RAG, Gemini Embeddings, PyPDF, FAISS, Recursive Character Text Splitter |
+| **Database** | SQLite |
+| **APIs** | Weather API, Web Search, StayingAPI, Frankfurter Currency API |
+| **Deployment** | Vercel (frontend), Render (backend) |
+| **Version Control** | Git, GitHub |
+
+---
+
+## 📂 Project Structure
+
+```
 ai-travel-concierge/
-│
 ├── backend/
 │   ├── app/
-│   │   ├── agents/
-│   │   │   └── travel_agent.py
-│   │   │
+│   │   ├── agents/       └── travel_agent.py
 │   │   ├── api/
-│   │   │
-│   │   ├── database/
-│   │   │   └── database.py
-│   │   │
-│   │   ├── rag/
-│   │   │   └── rag.py
-│   │   │
-│   │   ├── services/
-│   │   │   ├── itinerary.py
-│   │   │   └── hotel_api.py
-│   │   │
-│   │   ├── tools/
-│   │   │   ├── travel_tools.py
-│   │   │   └── currency.py
-│   │   │
+│   │   ├── database/     └── database.py
+│   │   ├── rag/          └── rag.py
+│   │   ├── services/     ├── itinerary.py
+│   │   │                 └── hotel_api.py
+│   │   ├── tools/        ├── travel_tools.py
+│   │   │                 └── currency.py
 │   │   └── main.py
-│   │
 │   ├── tests/
-│   │
 │   └── requirements.txt
-│
 ├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── api.js
-│   │   └── main.jsx
-│   │
+│   ├── src/              App.jsx, App.css, api.js, main.jsx
 │   ├── public/
 │   ├── package.json
 │   └── vite.config.js
-│
 ├── .gitignore
 ├── README.md
 └── LICENSE
-⚙️ Local Development Setup
+```
 
-1. Clone the Repository
+---
+
+## ⚙️ Local Development Setup
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/Mithilesh123-mlrit/ai-travel-concierge.git
 cd ai-travel-concierge
-2. Backend Setup
-Create Virtual Environment
+```
+
+### 2. Backend
+
+```bash
+# Create and activate a virtual environment
 python -m venv .venv
-Activate Virtual Environment
-.\.venv\Scripts\Activate.ps1
-Install Dependencies
+.\.venv\Scripts\Activate.ps1        # Windows PowerShell
+# source .venv/bin/activate         # macOS / Linux
+
+# Install dependencies
 pip install -r backend/requirements.txt
-Create Environment File
+```
 
-Create:
+Create `backend/.env`:
 
-backend/.env
-
-Add:
-
+```env
 GEMINI_API_KEY=your_gemini_api_key
 STAYING_API_KEY=your_staying_api_key
+```
 
-⚠️ Never commit .env files or API keys to GitHub.
+> ⚠️ Never commit `.env` files or API keys to GitHub.
 
-Run Backend
+Run the server:
+
+```bash
 uvicorn backend.app.main:app --reload
+```
 
-Backend:
+| | URL |
+|---|---|
+| Backend | http://127.0.0.1:8000 |
+| Swagger Docs | http://127.0.0.1:8000/docs |
+| Health Check | http://127.0.0.1:8000/health |
 
-http://127.0.0.1:8000
-Swagger API Documentation
-http://127.0.0.1:8000/docs
-Health Check
-http://127.0.0.1:8000/health
-3. Frontend Setup
+### 3. Frontend
 
-Open another terminal.
+In a new terminal:
 
+```bash
 cd frontend
-
-Install dependencies:
-
 npm install
-Create Frontend Environment File
+```
 
-Create:
+Create `frontend/.env`:
 
-frontend/.env
-
-Add:
-
+```env
 VITE_API_URL=http://127.0.0.1:8000
-Run Frontend
+```
+
+Run the app:
+
+```bash
 npm run dev
+```
 
-Frontend:
+Frontend: http://localhost:5173
 
-http://localhost:5173
-🔌 API Endpoints
-Feature	Method	Endpoint
-Travel Agent	POST	/api/travel
-Search History	GET	/api/history
-Itinerary	POST	/api/itinerary
-RAG Upload	POST	/api/rag/upload
-RAG Question	POST	/api/rag/query
-Health Check	GET	/health
-Example Travel Request
+---
+
+## 🔌 API Endpoints
+
+| Feature | Method | Endpoint |
+|---|---|---|
+| Travel Agent | POST | `/api/travel` |
+| Search History | GET | `/api/history` |
+| Itinerary | POST | `/api/itinerary` |
+| RAG Upload | POST | `/api/rag/upload` |
+| RAG Question | POST | `/api/rag/query` |
+| Health Check | GET | `/health` |
+
+**Travel request**
+
+```json
 {
   "question": "What is the weather in Hyderabad?"
 }
-Example Itinerary Request
+```
+
+**Itinerary request**
+
+```json
 {
   "destination": "Goa",
   "days": 3,
   "interests": "beaches, food and sightseeing"
 }
-📄 RAG Pipeline
-                    ┌──────────────┐
-                    │  PDF Upload  │
-                    └──────┬───────┘
-                           │
-                           ▼
-                ┌────────────────────┐
-                │ PDF Text Extraction│
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │   Text Chunking    │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │ Gemini Embeddings  │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │  FAISS Vector DB   │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │   User Question    │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │ Similarity Search  │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │ Relevant Context   │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │    Gemini LLM      │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │      Answer        │
-                └────────────────────┘
+```
 
-The uploaded document is used as the knowledge source for document-related questions.
+---
 
-🧪 Testing
+## 🧪 Testing
 
-Backend tests are available in:
+Backend tests live in `backend/tests/`.
 
-backend/tests/
-
-Run tests with:
-
+```bash
 pytest
-Manual Testing
-Feature	Example
-🌦️ Weather	What is the weather in Hyderabad?
-🔎 Web Search	What are the best places to visit in Paris?
-🏨 Hotels	Find hotels in Goa.
-💱 Currency	Convert 100 USD to INR.
-🗺️ Itinerary	Generate a multi-day itinerary.
-📄 RAG	Upload a PDF and ask a question.
-📜 History	Perform searches and verify Recent Searches. 
+```
 
-☁️ Deployment
-Backend — Render
-Setting	Value
-Repository	Mithilesh123-mlrit/ai-travel-concierge
-Branch	main
-Root Directory	.
-Build Command	pip install -r backend/requirements.txt
-Start Command	uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
-Health Check	/health
-Required Environment Variables
-GEMINI_API_KEY
-STAYING_API_KEY
-Frontend — Vercel
-Setting	Value
-Repository	Mithilesh123-mlrit/ai-travel-concierge
-Root Directory	frontend
-Framework	Vite
-Build Command	npm run build
-Output Directory	dist
-Production Environment Variable
+**Manual checks**
 
-VITE_API_URL=https://travelai-backend-wmq4.onrender.com
+| Feature | Example |
+|---|---|
+| 🌦️ Weather | What is the weather in Hyderabad? |
+| 🔎 Web Search | What are the best places to visit in Paris? |
+| 🏨 Hotels | Find hotels in Goa. |
+| 💱 Currency | Convert 100 USD to INR. |
+| 🗺️ Itinerary | Generate a multi-day itinerary. |
+| 📄 RAG | Upload a PDF and ask a question about it. |
+| 📜 History | Run a few searches and verify *Recent Searches*. |
 
-🌐 Production URLs
+---
 
-🚀 Live Application
+## ☁️ Deployment
 
-https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app
+### Backend — Render
 
-📚 API Documentation
+| Setting | Value |
+|---|---|
+| Repository | `Mithilesh123-mlrit/ai-travel-concierge` |
+| Branch | `main` |
+| Root Directory | `.` |
+| Build Command | `pip install -r backend/requirements.txt` |
+| Start Command | `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT` |
+| Health Check | `/health` |
+| Environment Variables | `GEMINI_API_KEY`, `STAYING_API_KEY` |
 
-https://travelai-backend-wmq4.onrender.com/docs
+### Frontend — Vercel
 
-🔐 Security
-🔑 API keys are stored using environment variables.
-🚫 .env files are excluded from Git.
-🔒 API keys must never be committed to source code.
-🚫 API keys should not be exposed in screenshots.
-🚫 API keys should not be included in README files.
-🚫 API keys should not be included in frontend code.
-🚫 API keys should not be exposed in public repositories.
-📈 Development Journey
+| Setting | Value |
+|---|---|
+| Repository | `Mithilesh123-mlrit/ai-travel-concierge` |
+| Root Directory | `frontend` |
+| Framework | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment Variable | `VITE_API_URL=https://travelai-backend-wmq4.onrender.com` |
 
-Week 1–2
-Created GitHub repository
-Set up Python environment
-Learned LangChain fundamentals
-Built initial AI chatbot
-Added document upload
-Implemented basic RAG
-Deployed initial application
+---
 
-Week 3–4
-Added web search
-Added weather tool
-Implemented tool calling
-Added error handling
-Tested agent workflows
-Week 5–6
+## 🔐 Security
 
-Added hotel search
-Added SQLite search history
-Added itinerary generation
-Improved validation
-Improved application UI
+- API keys are stored in environment variables only.
+- `.env` files are excluded from Git via `.gitignore`.
+- Never commit keys to source code, the frontend, README files, screenshots, or public repositories.
 
-Week 7–8 — Track B Upgrade
-Migrated backend to FastAPI
-Introduced LangGraph
-Created modular backend architecture
-Added currency conversion
-Built React + Vite frontend
-Added RAG interface
-Added search history interface
-Created professional dark UI
-Added backend API documentation
-Deployed backend to Render
-Deployed frontend to Vercel
-Connected production frontend and backend
-Tested production API communication
+---
 
-🎯 Project Goals
+## 📈 Development Journey
 
-The project demonstrates practical implementation of:
+| Weeks | Milestones |
+|---|---|
+| **1–2** | Created repo and Python environment, learned LangChain, built initial chatbot, added document upload and basic RAG, first deployment |
+| **3–4** | Added web search and weather tools, implemented tool calling, error handling, and agent workflow testing |
+| **5–6** | Added hotel search, SQLite search history, itinerary generation, input validation, and UI improvements |
+| **7–8 (Track B)** | Migrated to FastAPI, introduced LangGraph, modular backend, currency conversion, React + Vite frontend, RAG and history interfaces, dark UI, API docs, deployed to Render and Vercel, tested production communication |
 
-Generative AI
-Agentic AI
-LangChain
-LangGraph
-Retrieval-Augmented Generation
-API Integration
-FastAPI
-React
-SQLite
-Cloud Deployment
-Environment Management
-Git & GitHub Workflow
-Production Frontend/Backend Architecture
-🔮 Future Improvements
-✈️ Flight search integration
-🏨 Advanced hotel filtering
-🗺️ Interactive maps
-📍 Location-based recommendations
-👤 User authentication
-💾 Cloud database
-🧠 Long-term conversational memory
-📊 User analytics
-🔔 Travel alerts
-🗓️ Calendar integration
-🌍 Multi-language support
-📚 Key Learning Outcomes
+---
 
-Through this project, I gained practical experience with:
+## 🎯 Project Goals
 
-Building AI agents
-Tool calling
-LangChain and LangGraph
-Retrieval-Augmented Generation
-Vector databases
-FastAPI and REST APIs
-React and Vite
-SQLite
-API integration
-Environment variables
-Git and GitHub
-Cloud deployment
-Frontend/backend communication
-Production debugging
+Demonstrates practical work with Generative AI, Agentic AI, LangChain, LangGraph, RAG, API integration, FastAPI, React, SQLite, cloud deployment, environment management, Git/GitHub workflow, and production frontend/backend architecture.
 
-📜 License
+## 📚 Key Learning Outcomes
+
+- Building AI agents and tool calling
+- LangChain and LangGraph
+- Retrieval-Augmented Generation and vector databases
+- FastAPI and REST APIs
+- React and Vite
+- SQLite and API integration
+- Environment variables, Git, and GitHub
+- Cloud deployment and production debugging
+
+## 🔮 Future Improvements
+
+- ✈️ Flight search integration
+- 🏨 Advanced hotel filtering
+- 🗺️ Interactive maps
+- 📍 Location-based recommendations
+- 👤 User authentication
+- 💾 Cloud database
+- 🧠 Long-term conversational memory
+- 📊 User analytics
+- 🔔 Travel alerts
+- 🗓️ Calendar integration
+- 🌍 Multi-language support
+
+---
+
+## 📜 License
 
 This project is intended for educational and portfolio purposes.
 
-⭐ Final Project
-TravelAI — AI Travel Concierge
+---
 
-Plan smarter. Travel better. Explore with AI.
-
-GitHub
-
-https://github.com/Mithilesh123-mlrit/ai-travel-concierge
+**TravelAI — AI Travel Concierge** · [GitHub](https://github.com/Mithilesh123-mlrit/ai-travel-concierge)
