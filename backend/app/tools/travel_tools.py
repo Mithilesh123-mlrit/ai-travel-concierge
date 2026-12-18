@@ -1,5 +1,4 @@
 import requests
-from backend.app.services.hotel_api import search_hotels
 from langchain_core.tools import tool
 from ddgs import DDGS
 
@@ -110,28 +109,45 @@ def hotel_search(
     check_out: str,
     adults: int = 2
 ) -> str:
-    """
-    Search for hotels for a destination and travel dates.
-    """
+    """Search for hotels using free web search."""
+
+    if not location or not location.strip():
+        return "Please provide a destination."
+
+    if not check_in or not check_out:
+        return "Check-in and check-out dates are required."
+
+    if adults < 1:
+        return "At least one adult is required."
+
+    query = (
+        f"hotels in {location} "
+        f"check-in {check_in} "
+        f"check-out {check_out} "
+        f"for {adults} adults hotel booking prices"
+    )
 
     try:
-        result = search_hotels(
-            location=location,
-            check_in=check_in,
-            check_out=check_out,
-            adults=adults
-        )
+        results = DDGS().text(query, max_results=5)
 
-        if not result["success"]:
-            return (
-                "Hotel search could not be completed: "
-                + result["error"]
-            )
+        if not results:
+            return f"No hotel listings found for {location}."
 
-        return str(result["data"])
+        formatted_results = []
 
-    except Exception:
-        return (
-            "Hotel search is currently unavailable. "
-            "Please try again later."
-        )
+        for result in results:
+            url = result.get("href", "")
+
+            if url.startswith("/"):
+                url = "https://duckduckgo.com" + url
+
+            formatted_results.append(
+                f"Hotel: {result.get('title', '')}\n"
+                f"Details: {result.get('body', '')}\n"
+                f"URL: {url}"
+    )
+
+        return "\n\n".join(formatted_results)
+
+    except Exception as error:
+        return f"Free hotel search failed: {error}"

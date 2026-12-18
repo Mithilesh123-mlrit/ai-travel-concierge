@@ -14,7 +14,6 @@ from backend.app.services.itinerary import generate_itinerary
 from backend.app.agents.travel_agent import travel_agent, llm
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
-from langchain_google_genai.chat_models import GoogleRateLimitError
 import asyncio
 
 app = FastAPI(
@@ -71,11 +70,7 @@ def travel_query(query: TravelQuery):
         config={"recursion_limit": 15},
     )
 
-    except GoogleRateLimitError:
-        raise HTTPException(
-            status_code=429,
-            detail="AI service quota has been reached. Please try again later.",
-        )
+    
     except Exception as error:
         raise HTTPException(
             status_code=500,
