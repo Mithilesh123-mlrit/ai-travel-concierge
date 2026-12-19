@@ -14,8 +14,9 @@ from backend.app.services.itinerary import generate_itinerary
 from backend.app.agents.travel_agent import travel_agent, llm
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
+import logging
 import asyncio
-
+logger = logging.getLogger(__name__)
 app = FastAPI(
     title="AI Travel Concierge API",
     description="Backend API for the AI Travel Concierge",
@@ -71,11 +72,12 @@ def travel_query(query: TravelQuery):
     )
 
     
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Travel agent error: {error}",
-        )
+   except Exception as error:
+    logger.exception("Travel agent failed")
+    raise HTTPException(
+        status_code=500,
+        detail=f"Travel agent error: {error}",
+    )
 
 
 
