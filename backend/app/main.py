@@ -1,6 +1,11 @@
-from fastapi import FastAPI
+
+import logging
+import asyncio
+
+from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from fastapi import FastAPI, File, UploadFile
+
 from backend.app.rag.rag import (
     process_pdf,
     ask_rag_question,
@@ -12,16 +17,15 @@ from backend.app.database.database import (
 )
 from backend.app.services.itinerary import generate_itinerary
 from backend.app.agents.travel_agent import travel_agent, llm
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import HTTPException
-import logging
-import asyncio
+
 logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="AI Travel Concierge API",
     description="Backend API for the AI Travel Concierge",
     version="1.0.0",
 )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -33,19 +37,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-create_tables()
 
+create_tables()
 
 class TravelQuery(BaseModel):
     question: str
+
 class ItineraryRequest(BaseModel):
     destination: str
     days: int
     interests: str = "general sightseeing"
+
 class RAGQuestion(BaseModel):
     question: str
-rag_vector_store = None
 
+rag_vector_store = None
 
 @app.get("/health")
 def health_check():
@@ -54,58 +60,55 @@ def health_check():
         "service": "AI Travel Concierge API",
     }
 
-
 @app.post("/api/travel")
 def travel_query(query: TravelQuery):
     try:
-
         result = travel_agent.invoke(
-        {
-            "messages": [
-                {
-                    "role": "user",
-                    "content": query.question,
-                }
-            ]
-        },
-        config={"recursion_limit": 15},
-    )
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": query.question,
+                    }
+                ]
+            },
+            config={"recursion_limit": 15},
+        )
 
-    
-   except Exception as error:
-    logger.exception("Travel agent failed")
-    raise HTTPException(
-        status_code=500,
-        detail=f"Travel agent error: {error}",
-    )
+        messages = result.get("messages", [])
 
+        if not messages:
+            return {
+                "success": False,
+                "answer": "No response was generated.",
+            }
 
+        answer = messages[-1].content
 
-    messages = result.get("messages", [])
+        if isinstance(answer, list):
+            answer = "\n".join(
+                block.get("text", "")
+                for block in answer
+                if isinstance(block, dict) and block.get("text")
+            )
 
-    if not messages:
+        save_search(
+            search_type="agent_query",
+            query=query.question,
+        )
+
         return {
-            "success": False,
-            "answer": "No response was generated.",
+            "success": True,
+            "answer": answer,
         }
 
-    answer = messages[-1].content
-
-    if isinstance(answer, list):
-        answer = "\n".join(
-            block.get("text", "")
-            for block in answer
-            if isinstance(block, dict) and block.get("text")
+    except Exception as error:
+        logger.exception("Travel agent failed")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Travel agent error: {error}",
         )
-    save_search(
-    search_type="agent_query",
-    query=query.question,
-)
 
-    return {
-        "success": True,
-        "answer": answer,
-    }
 @app.post("/api/rag/upload")
 async def upload_document(file: UploadFile = File(...)):
     global rag_vector_store
@@ -119,7 +122,10 @@ async def upload_document(file: UploadFile = File(...)):
     try:
         file_bytes = await file.read()
 
-        result = await asyncio.to_thread(process_pdf, file_bytes)
+        result = await asyncio.to_thread(
+            process_pdf,
+            file_bytes,
+        )
 
         rag_vector_store = result["vector_store"]
 
@@ -131,11 +137,11 @@ async def upload_document(file: UploadFile = File(...)):
         }
 
     except Exception as error:
+        logger.exception("PDF processing failed")
         return {
             "success": False,
             "message": f"Error processing PDF: {error}",
         }
-
 
 @app.post("/api/rag/query")
 def rag_query(query: RAGQuestion):
@@ -158,10 +164,12 @@ def rag_query(query: RAGQuestion):
         }
 
     except Exception as error:
+        logger.exception("RAG query failed")
         return {
             "success": False,
             "answer": f"Something went wrong: {error}",
         }
+
 @app.get("/api/history")
 def search_history():
     try:
@@ -187,11 +195,13 @@ def search_history():
         }
 
     except Exception as error:
+        logger.exception("Search history failed")
         return {
             "success": False,
             "history": [],
             "message": f"Could not load search history: {error}",
         }
+
 @app.post("/api/itinerary")
 def create_itinerary(request: ItineraryRequest):
     if not request.destination.strip():
@@ -222,6 +232,7 @@ def create_itinerary(request: ItineraryRequest):
         }
 
     except Exception as error:
+        logger.exception("Itinerary generation failed")
         return {
             "success": False,
             "message": f"Could not generate itinerary: {error}",
