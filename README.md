@@ -1,6 +1,6 @@
 # ✈️ TravelAI — AI Travel Concierge
 
-An AI-powered travel assistant built with **React, FastAPI, LangGraph, LangChain, Gemini, RAG**, and real-world travel APIs.
+An AI-powered travel assistant built with **React, FastAPI, LangGraph, LangChain, Claude, Google Gemini, RAG**, and real-world travel data integrations.
 
 > **Plan smarter. Travel better. Explore with AI.**
 
@@ -8,73 +8,107 @@ An AI-powered travel assistant built with **React, FastAPI, LangGraph, LangChain
 
 ## 🌐 Live Demo
 
-| | Link |
+| Resource | Link |
 |---|---|
-| 🚀 Live Application | [https://ai-travel-concierge-2j9wi1e9h-ai-travel4.vercel.app](https://ai-travel-concierge-iota.vercel.app) |
-| 📚 API Documentation | https://travelai-backend-wmq4.onrender.com/docs |
+| 🚀 Live Application | [TravelAI](https://ai-travel-concierge-iota.vercel.app) |
+| 📚 API Documentation | [FastAPI Swagger Docs](https://travelai-backend-wmq4.onrender.com/docs) |
+| ❤️ Backend Health | [Health Check](https://travelai-backend-wmq4.onrender.com/health) |
+| 💻 GitHub Repository | [AI Travel Concierge](https://github.com/Mithilesh123-mlrit/ai-travel-concierge) |
 
 ---
 
 ## 📌 Overview
 
-TravelAI is an intelligent travel concierge that helps users plan and explore trips using AI-powered tools and real-world data. It was built as an 8-week Agentic AI project and upgraded from a Track A to the advanced **Track B** architecture.
+TravelAI is an intelligent AI-powered travel concierge that helps users plan and explore trips through conversational interactions, AI agents, and travel-related tools.
+
+Developed as an 8-week Agentic AI project, the application evolved from a basic chatbot into an advanced Track B architecture featuring a React frontend, FastAPI backend, LangGraph agent workflow, Claude-powered conversational intelligence, and Gemini-powered Retrieval-Augmented Generation (RAG).
+
+The application integrates travel search tools, weather information, currency conversion, hotel discovery, itinerary generation, and PDF-based question answering.
+
+---
 
 ## 🚀 Features
 
 | Feature | Description |
 |---|---|
-| 🤖 **AI Travel Concierge** | Conversational interface; a LangGraph agent automatically picks the right tool for each request |
-| 🌦️ **Weather** | Current weather for any destination via a weather API |
-| 🔎 **Web Search** | Tourist attractions, places to visit, and destination information |
-| 🏨 **Hotel Search** | Accommodation options via StayingAPI |
-| 💱 **Currency Conversion** | Live exchange rates via the Frankfurter API |
-| 🗺️ **Itinerary Generator** | Day-by-day plans based on destination, number of days, and interests |
-| 📄 **RAG Document Q&A** | Upload a PDF and ask questions about it |
-| 📜 **Search History** | Previous searches stored in SQLite and shown in the UI |
+| 🤖 **AI Travel Concierge** | Claude-powered conversational travel assistant using LangGraph and LangChain |
+| 🌦️ **Weather** | Retrieves current weather information for travel destinations |
+| 🔎 **Web Search** | Finds tourist attractions, destinations, and travel information |
+| 🏨 **Hotel Search** | Discovers hotel listings through DuckDuckGo web search |
+| 💱 **Currency Conversion** | Retrieves exchange rates using the Frankfurter API |
+| 🗺️ **Itinerary Generator** | Generates day-by-day travel plans based on destination, duration, and interests |
+| 📄 **RAG Document Q&A** | Uploads PDF documents and answers questions using retrieved document context |
+| 📜 **Search History** | Stores previous searches using SQLite and displays them in the frontend |
 
 **Example queries**
 
 - What is the weather in Hyderabad?
-- Find hotels in Goa.
+- Find hotels in Goa for my travel dates.
 - Convert 100 USD to INR.
 - What are the best places to visit in Paris?
+- Create a 3-day itinerary for Kerala.
+
+**Hotel search note:** Hotel results are general web listings, not guaranteed live availability or verified prices for specific dates. Users should confirm details with the booking provider.
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
-```
-                         ┌──────────────────────┐
-                         │ React + Vite Frontend│
-                         └──────────┬───────────┘
-                                    │ REST API
-                                    ▼
-                         ┌──────────────────────┐
-                         │   FastAPI Backend    │
-                         └──────────┬───────────┘
-                                    │
-          ┌─────────────────────────┼─────────────────────────┐
-          ▼                         ▼                         ▼
-  ┌───────────────┐        ┌────────────────┐        ┌────────────────┐
-  │   LangGraph   │        │   Itinerary    │        │  RAG Service   │
-  │ Travel Agent  │        │    Service     │        │ (PDF → FAISS)  │
-  └───────┬───────┘        └────────────────┘        └────────────────┘
-          │
-  ┌───────┼─────────┬──────────────┐
-  ▼       ▼         ▼              ▼
-Weather  Web      Hotel        Currency
- Tool   Search     Tool          Tool
-                                         
-        All LLM calls → Google Gemini        SQLite → Search History
+```text
+                  React + Vite Frontend
+                           |
+                        REST API
+                           |
+                    FastAPI Backend
+                           |
+          +----------------+----------------+
+          |                |                |
+      LangGraph         Itinerary         RAG Service
+     Travel Agent        Service        PDF Processing
+          |                                  |
+     Claude via                          Gemini LLM
+      OmniRoute                         Gemini Embeddings
+          |                                  |
+    +-----+------+                    FAISS Vector Store
+    |     |      |
+ Weather Web   Hotel       Currency
+ Tool   Search Search       Tool
+          |
+     DuckDuckGo
+
+              SQLite Database
+               Search History
 ```
 
 ### 📄 RAG Pipeline
 
+```text
+Upload PDF
+    |
+Extract Text
+    |
+Split into Chunks
+    |
+Gemini Embeddings
+    |
+FAISS Vector Store
+    |
+Retrieve Relevant Context
+    |
+Gemini LLM
+    |
+Generate Document-Based Answer
 ```
-Upload PDF → Extract Text → Chunk Text → Gemini Embeddings → Store in FAISS
-                                                                  │
-          Answer ← Gemini LLM ← Retrieve Relevant Context ← Ask Question
-```
+
+### 🤖 AI Model Integration
+
+| Component | Model / Technology | Purpose |
+|---|---|---|
+| Travel Agent | Claude via OmniRoute | Conversational travel planning and agent reasoning |
+| Agent Framework | LangGraph + LangChain | Agent workflow and tool integration |
+| RAG Language Model | Google Gemini | Answers questions using uploaded PDF context |
+| Embeddings | Gemini Embedding | Converts document chunks into vector embeddings |
+| Vector Database | FAISS | Stores and retrieves relevant document chunks |
 
 ---
 
@@ -84,36 +118,56 @@ Upload PDF → Extract Text → Chunk Text → Gemini Embeddings → Store in FA
 |---|---|
 | **Frontend** | React, Vite, JavaScript, Axios, Lucide React, CSS |
 | **Backend** | Python, FastAPI, Uvicorn, Pydantic |
-| **AI** | Google Gemini, LangChain, LangGraph, RAG, Gemini Embeddings, PyPDF, FAISS, Recursive Character Text Splitter |
+| **AI Models** | Claude via OmniRoute, Google Gemini |
+| **AI Frameworks** | LangChain, LangGraph |
+| **RAG** | Gemini Embeddings, PyPDF, FAISS, Recursive Character Text Splitter |
 | **Database** | SQLite |
-| **APIs** | Weather API, Web Search, StayingAPI, Frankfurter Currency API |
-| **Deployment** | Vercel (frontend), Render (backend) |
+| **Travel Integrations** | Weather API, DuckDuckGo Search, Frankfurter Currency API |
+| **Deployment** | Vercel, Render |
+| **Testing** | Python, Requests, CSV-based evaluation |
 | **Version Control** | Git, GitHub |
 
 ---
 
 ## 📂 Project Structure
 
-```
+```text
 ai-travel-concierge/
+│
 ├── backend/
 │   ├── app/
-│   │   ├── agents/       └── travel_agent.py
-│   │   ├── api/
-│   │   ├── database/     └── database.py
-│   │   ├── rag/          └── rag.py
-│   │   ├── services/     ├── itinerary.py
-│   │   │                 └── hotel_api.py
-│   │   ├── tools/        ├── travel_tools.py
-│   │   │                 └── currency.py
+│   │   ├── agents/
+│   │   │   └── travel_agent.py
+│   │   ├── database/
+│   │   ├── rag/
+│   │   │   └── rag.py
+│   │   ├── services/
+│   │   │   └── itinerary.py
+│   │   ├── tools/
+│   │   │   ├── travel_tools.py
+│   │   │   └── currency.py
 │   │   └── main.py
-│   ├── tests/
+│   │
 │   └── requirements.txt
+│
 ├── frontend/
-│   ├── src/              App.jsx, App.css, api.js, main.jsx
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── api.js
+│   │   └── main.jsx
 │   ├── public/
 │   ├── package.json
 │   └── vite.config.js
+│
+├── test/
+│   ├── ai_accuracy_test.py
+│   ├── performance_test.py
+│   ├── rag_evaluation.py
+│   └── results/
+│       ├── accuracy_report.md
+│       └── performance_report.md
+│
 ├── .gitignore
 ├── README.md
 └── LICENSE
@@ -127,45 +181,65 @@ ai-travel-concierge/
 
 ```bash
 git clone https://github.com/Mithilesh123-mlrit/ai-travel-concierge.git
+
 cd ai-travel-concierge
 ```
 
-### 2. Backend
+### 2. Backend Setup
+
+Create and activate a virtual environment:
 
 ```bash
-# Create and activate a virtual environment
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1        # Windows PowerShell
-# source .venv/bin/activate         # macOS / Linux
+```
 
-# Install dependencies
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
 pip install -r backend/requirements.txt
 ```
 
-Create `backend/.env`:
+### 3. Configure Environment Variables
+
+Create a `backend/.env` file:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-STAYING_API_KEY=your_staying_api_key
+ANTHROPIC_API_KEY=your_omniroute_api_key
+OMNIROUTE_BASE_URL=http://localhost:20128/v1
 ```
 
-> ⚠️ Never commit `.env` files or API keys to GitHub.
+The `ANTHROPIC_API_KEY` environment variable in this project is used to hold the OmniRoute API key. The application connects to Claude through the OmniRoute OpenAI-compatible endpoint.
 
-Run the server:
+Make sure the OmniRoute gateway is running and the configured Claude model is available.
+
+**Security:** Never commit `.env` files, API keys, or private credentials to GitHub.
+
+### 4. Start the Backend
+
+From the project root:
 
 ```bash
 uvicorn backend.app.main:app --reload
 ```
 
-| | URL |
+Backend URLs:
+
+| Service | URL |
 |---|---|
 | Backend | http://127.0.0.1:8000 |
-| Swagger Docs | http://127.0.0.1:8000/docs |
+| Swagger Documentation | http://127.0.0.1:8000/docs |
 | Health Check | http://127.0.0.1:8000/health |
 
-### 3. Frontend
+### 5. Frontend Setup
 
-In a new terminal:
+Open a separate terminal:
 
 ```bash
 cd frontend
@@ -178,13 +252,17 @@ Create `frontend/.env`:
 VITE_API_URL=http://127.0.0.1:8000
 ```
 
-Run the app:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Frontend: http://localhost:5173
+Frontend:
+
+```text
+http://localhost:5173
+```
 
 ---
 
@@ -199,7 +277,7 @@ Frontend: http://localhost:5173
 | RAG Question | POST | `/api/rag/query` |
 | Health Check | GET | `/health` |
 
-**Travel request**
+**Example travel request**
 
 ```json
 {
@@ -207,7 +285,7 @@ Frontend: http://localhost:5173
 }
 ```
 
-**Itinerary request**
+**Example itinerary request**
 
 ```json
 {
@@ -219,25 +297,71 @@ Frontend: http://localhost:5173
 
 ---
 
-## 🧪 Testing
+## 🧪 Testing and Evaluation
 
-Backend tests live in `backend/tests/`.
+TravelAI includes separate testing scripts for AI response evaluation, RAG evaluation, and API performance measurement.
 
-```bash
-pytest
-```
+### Automated Testing
 
-**Manual checks**
-
-| Feature | Example |
+| Test File | Purpose |
 |---|---|
-| 🌦️ Weather | What is the weather in Hyderabad? |
-| 🔎 Web Search | What are the best places to visit in Paris? |
-| 🏨 Hotels | Find hotels in Goa. |
-| 💱 Currency | Convert 100 USD to INR. |
-| 🗺️ Itinerary | Generate a multi-day itinerary. |
-| 📄 RAG | Upload a PDF and ask a question about it. |
-| 📜 History | Run a few searches and verify *Recent Searches*. |
+| `test/ai_accuracy_test.py` | Evaluates AI responses against expected keywords |
+| `test/performance_test.py` | Measures API response times and request success rate |
+| `test/rag_evaluation.py` | Evaluates document retrieval and RAG responses |
+
+### 📊 AI Accuracy Evaluation
+
+The Claude-powered TravelAI assistant was evaluated using a 10-question automated test suite.
+
+| Metric | Result |
+|---|---:|
+| Total questions | 10 |
+| Correct keyword matches | 9 |
+| Incorrect/failed matches | 1 |
+| Keyword-match accuracy | **90%** |
+
+**Evaluation method:**
+
+- Submitted general knowledge and travel-related questions.
+- Compared generated responses against predefined expected keywords.
+- Calculated the percentage of matching responses.
+
+**Note:** The 90% result represents keyword-match accuracy, not independently verified factual accuracy.
+
+### ⚡ API Performance Evaluation
+
+The deployed TravelAI backend was tested using 20 sequential API requests.
+
+| Metric | Result |
+|---|---:|
+| Total requests | 20 |
+| Successful requests | 20 |
+| Failed requests | 0 |
+| API success rate | **100%** |
+| Average response time | **15.72 seconds** |
+| Median response time | 16.44 seconds |
+| P95 response time | 20.60 seconds |
+| Minimum response time | 9.54 seconds |
+| Maximum response time | 20.89 seconds |
+
+**Testing methodology:**
+
+- Sent 20 sequential requests to the deployed API.
+- Measured end-to-end API response time.
+- Recorded successful and failed requests.
+- Calculated average, median, and P95 response-time metrics.
+
+**Note:** This was a sequential performance test, not a concurrent load or stress test.
+
+### 📁 Test Reports
+
+Detailed evaluation reports are available in:
+
+```text
+test/results/
+├── accuracy_report.md
+└── performance_report.md
+```
 
 ---
 
@@ -253,7 +377,14 @@ pytest
 | Build Command | `pip install -r backend/requirements.txt` |
 | Start Command | `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT` |
 | Health Check | `/health` |
-| Environment Variables | `GEMINI_API_KEY`, `STAYING_API_KEY` |
+
+Configure the required environment variables in Render, including:
+
+- `GEMINI_API_KEY`
+- `ANTHROPIC_API_KEY`
+- `OMNIROUTE_BASE_URL`
+
+The OmniRoute endpoint must be reachable from the deployed backend. The gateway must remain available for Claude-powered requests.
 
 ### Frontend — Vercel
 
@@ -270,9 +401,10 @@ pytest
 
 ## 🔐 Security
 
-- API keys are stored in environment variables only.
-- `.env` files are excluded from Git via `.gitignore`.
-- Never commit keys to source code, the frontend, README files, screenshots, or public repositories.
+- API keys are stored in environment variables.
+- `.env` files are excluded from Git.
+- Sensitive credentials are not included in frontend source code.
+- API credentials should never be committed to public repositories.
 
 ---
 
@@ -280,38 +412,55 @@ pytest
 
 | Weeks | Milestones |
 |---|---|
-| **1–2** | Created repo and Python environment, learned LangChain, built initial chatbot, added document upload and basic RAG, first deployment |
-| **3–4** | Added web search and weather tools, implemented tool calling, error handling, and agent workflow testing |
-| **5–6** | Added hotel search, SQLite search history, itinerary generation, input validation, and UI improvements |
-| **7–8 (Track B)** | Migrated to FastAPI, introduced LangGraph, modular backend, currency conversion, React + Vite frontend, RAG and history interfaces, dark UI, API docs, deployed to Render and Vercel, tested production communication |
+| **1–2** | Created the repository and Python environment, learned LangChain, built the initial chatbot, implemented document upload and basic RAG, and completed the first deployment. |
+| **3–4** | Integrated web search and weather tools, implemented tool calling, error handling, and agent workflow testing. |
+| **5–6** | Added hotel discovery, SQLite search history, itinerary generation, input validation, and frontend improvements. |
+| **7–8 — Track B** | Migrated to FastAPI, introduced LangGraph, integrated Claude through OmniRoute, developed the React + Vite frontend, maintained Gemini-powered RAG, integrated currency conversion, deployed to Render and Vercel, and implemented automated testing and evaluation. |
 
 ---
 
 ## 🎯 Project Goals
 
-Demonstrates practical work with Generative AI, Agentic AI, LangChain, LangGraph, RAG, API integration, FastAPI, React, SQLite, cloud deployment, environment management, Git/GitHub workflow, and production frontend/backend architecture.
+Demonstrate practical implementation of:
+
+- Generative AI and Agentic AI
+- LangChain and LangGraph agent workflows
+- Claude and Gemini model integration
+- Retrieval-Augmented Generation
+- Vector databases and semantic retrieval
+- REST API development using FastAPI
+- Frontend development using React
+- Third-party API integration
+- Cloud deployment and production debugging
+- Automated testing and performance evaluation
+
+---
 
 ## 📚 Key Learning Outcomes
 
-- Building AI agents and tool calling
-- LangChain and LangGraph
-- Retrieval-Augmented Generation and vector databases
-- FastAPI and REST APIs
-- React and Vite
-- SQLite and API integration
-- Environment variables, Git, and GitHub
-- Cloud deployment and production debugging
+- Building AI agents and integrating tools.
+- Implementing LangChain and LangGraph workflows.
+- Integrating multiple LLM providers.
+- Building document-based RAG applications.
+- Developing REST APIs with FastAPI.
+- Creating interactive interfaces using React and Vite.
+- Integrating SQLite and external APIs.
+- Managing environment variables and application configuration.
+- Deploying and debugging cloud applications.
+- Evaluating AI responses and measuring API performance.
+
+---
 
 ## 🔮 Future Improvements
 
 - ✈️ Flight search integration
-- 🏨 Advanced hotel filtering
-- 🗺️ Interactive maps
+- 🏨 Advanced hotel filtering and verified availability
+- 🗺️ Interactive maps and route planning
 - 📍 Location-based recommendations
 - 👤 User authentication
-- 💾 Cloud database
+- 💾 Cloud database integration
 - 🧠 Long-term conversational memory
-- 📊 User analytics
+- 📊 User analytics and dashboards
 - 🔔 Travel alerts
 - 🗓️ Calendar integration
 - 🌍 Multi-language support
@@ -324,4 +473,6 @@ This project is intended for educational and portfolio purposes.
 
 ---
 
-**TravelAI — AI Travel Concierge** · [GitHub](https://github.com/Mithilesh123-mlrit/ai-travel-concierge)
+**TravelAI — AI Travel Concierge**
+
+[GitHub Repository](https://github.com/Mithilesh123-mlrit/ai-travel-concierge) · [Live Application](https://ai-travel-concierge-iota.vercel.app)
